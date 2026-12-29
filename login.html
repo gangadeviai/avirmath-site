@@ -146,7 +146,7 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',(
 })();
 </script><script>
 (function(){
-const API=(location.port==='8787')?'':"http://127.0.0.1:8787";const $=id=>document.getElementById(id);let token=null;try{token=localStorage.getItem('avirmath_token')}catch(e){}
+let API=(location.port==='8787')?'':"http://127.0.0.1:8787";const $=id=>document.getElementById(id);let token=null;try{token=localStorage.getItem('avirmath_token')}catch(e){}
 let timer=null;
 async function call(path,opts){let r;try{r=await fetch(API+path,Object.assign({headers:Object.assign({'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{})},opts||{}));}catch(e){throw new Error('Sign-in is opening shortly. Enjoy the lessons below in the meantime.');}
   let d={};try{d=await r.json()}catch(e){};if(!r.ok)throw new Error(d.error||'Something went wrong. Please try again.');return d;}
@@ -170,6 +170,6 @@ $('f-signup').addEventListener('submit',async e=>{e.preventDefault();$('smsg').t
 $('f-topic').addEventListener('submit',async e=>{e.preventDefault();$('gmsg').textContent='';
   try{await call('/api/generate',{method:'POST',body:JSON.stringify({topic:$('topic').value})});refresh();}catch(err){$('gmsg').textContent=err.message;}});
 document.querySelectorAll('.logout').forEach(b=>b.addEventListener('click',async()=>{try{await call('/api/logout',{method:'POST'})}catch(e){};setToken(null);clearTimeout(timer);show('v-forms');}));
-refresh();
+(async()=>{if(location.port!=='8787'){try{const c=await (await fetch('api.json?'+Date.now())).json();if(c&&c.api)API=c.api;}catch(e){}}refresh();})();
 })();
 document.getElementById('buy').addEventListener('click',()=>{document.getElementById('bmsg').textContent='Token packs open soon. You will be notified by email.'});</script></body></html>
