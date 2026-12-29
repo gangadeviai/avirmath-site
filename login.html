@@ -153,7 +153,7 @@ async function call(path,opts){let r;try{r=await fetch(API+path,Object.assign({h
 function show(id){['v-forms','v-tester','v-user'].forEach(x=>$(x).classList.toggle('hide',x!==id));}
 function setToken(t){token=t;try{t?localStorage.setItem('avirmath_token',t):localStorage.removeItem('avirmath_token')}catch(e){}}
 function renderJob(j){const run=j&&(j.status==='queued'||j.status==='running');const done=j&&j.status==='done';
-  $('ask').classList.toggle('hide',!!(run||done));$('working').classList.toggle('hide',!run);$('result').classList.toggle('hide',!done);
+  $('ask').classList.toggle('hide',!!(run||(done&&!j.again)));$('working').classList.toggle('hide',!run);$('result').classList.toggle('hide',!done);
   if(run){$('fill').style.width=Math.max(j.progress,4)+'%';$('stage').textContent=j.message+' ...';$('wtopic').textContent=j.topic;}
   if(done&&!$('vid').src){$('rtitle').textContent=j.title||j.topic;$('vid').src=API+'/api/video/'+j.id+'.mp4?token='+encodeURIComponent(token);}
   if(j&&j.status==='failed'){$('gmsg').textContent=j.message;}
