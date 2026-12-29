@@ -1,0 +1,694 @@
+WEBVTT
+
+00:00:00.309 --> 00:00:02.770
+Let me start in a cardiology clinic.
+
+00:00:02.971 --> 00:00:05.551
+A patient arrives with chest pain, and the doctor
+
+00:00:05.412 --> 00:00:08.817
+has thirteen measurements: age, sex, chest-pain
+
+00:00:08.679 --> 00:00:11.919
+type, resting blood pressure, cholesterol, fasting
+
+00:00:11.780 --> 00:00:14.984
+sugar, the resting E.C.G., the maximum heart rate
+
+00:00:14.846 --> 00:00:17.590
+on a treadmill, exercise angina, the S.T.
+
+00:00:17.452 --> 00:00:20.598
+depression and its slope, the vessels seen on fluoroscopy,
+
+00:00:20.695 --> 00:00:22.096
+and a thallium scan.
+
+00:00:22.299 --> 00:00:24.961
+The question is whether coronary artery disease
+
+00:00:24.823 --> 00:00:25.739
+is present.
+
+00:00:25.967 --> 00:00:29.560
+The data is real: 303 patients from the Cleveland
+
+00:00:29.422 --> 00:00:32.343
+Clinic, published in the American Journal of Cardiology
+
+00:00:32.205 --> 00:00:34.878
+in nineteen eighty-nine, and now a standard public
+
+00:00:34.740 --> 00:00:35.586
+dataset.
+
+00:00:35.792 --> 00:00:39.869
+Six patients have a missing value, so 297 remain,
+
+00:00:39.990 --> 00:00:42.934
+and 46 percent have the disease.
+
+00:00:42.797 --> 00:00:47.604
+Notice the scales: cholesterol runs from 126 to
+
+00:00:47.809 --> 00:00:52.239
+564, age from 29 to 77, and sex is zero or one.
+
+00:00:52.101 --> 00:00:56.083
+We train on 237 patients and keep 60 hidden for
+
+00:00:55.945 --> 00:00:57.074
+the test.
+
+00:00:56.936 --> 00:01:00.175
+The question for this lesson: what should one artificial
+
+00:01:00.037 --> 00:01:02.616
+neuron do with thirteen numbers, and why does a
+
+00:01:02.478 --> 00:01:03.985
+network of them need more than addition?
+
+00:01:05.446 --> 00:01:07.188
+A neuron does two things.
+
+00:01:07.400 --> 00:01:10.275
+First it takes a weighted sum: each input times
+
+00:01:10.136 --> 00:01:11.902
+its weight, plus a bias.
+
+00:01:12.129 --> 00:01:15.286
+Then it passes that sum through an activation function.
+
+00:01:15.502 --> 00:01:18.518
+Let me do it by hand with two standardised findings,
+
+00:01:18.603 --> 00:01:23.742
+1.5 and 2, weights 0.8 and -0.5, and a bias of
+
+00:01:23.603 --> 00:01:24.626
+0.1.
+
+00:01:24.853 --> 00:01:28.505
+The products are 1.2 and -1; add the bias and the
+
+00:01:28.367 --> 00:01:31.183
+sum, which we call z, is 0.3.
+
+00:01:31.375 --> 00:01:32.822
+Now the activation.
+
+00:01:33.049 --> 00:01:37.174
+Pass 0.3 through the sigmoid and you get 0.574,
+
+00:01:37.401 --> 00:01:39.602
+a number between zero and one that we can read
+
+00:01:39.465 --> 00:01:41.136
+as a probability of disease.
+
+00:01:41.363 --> 00:01:44.673
+With a sigmoid output, this single neuron is exactly
+
+00:01:44.535 --> 00:01:46.879
+the logistic regression from the regression lesson,
+
+00:01:47.024 --> 00:01:49.721
+and its gradient is still prediction minus truth.
+
+00:01:49.936 --> 00:01:52.456
+The new question is what happens when we stack
+
+00:01:52.318 --> 00:01:53.164
+neurons.
+
+00:01:54.642 --> 00:01:57.434
+Stack two layers but leave out the activation.
+
+00:01:57.634 --> 00:02:00.981
+Each layer multiplies by a matrix and adds a bias.
+
+00:02:01.208 --> 00:02:03.811
+Multiply it out and the two collapse into one:
+
+00:02:04.038 --> 00:02:07.667
+a single matrix, W two times W one, and a single
+
+00:02:07.528 --> 00:02:08.256
+bias.
+
+00:02:08.460 --> 00:02:11.512
+With these small matrices the product is 1, 2,
+
+00:02:11.573 --> 00:02:15.733
+1, 3, and the input one, two comes out as 6, 9
+
+00:02:15.594 --> 00:02:16.335
+either way.
+
+00:02:16.550 --> 00:02:19.306
+A hundred linear layers are still a straight line.
+
+00:02:19.500 --> 00:02:22.586
+Depth buys nothing without a non-linearity between
+
+00:02:22.448 --> 00:02:23.270
+the layers.
+
+00:02:23.458 --> 00:02:25.189
+Here is what that costs.
+
+00:02:25.382 --> 00:02:28.527
+Two hundred points in two rings, inner and outer.
+
+00:02:28.753 --> 00:02:31.380
+A single neuron can only draw a straight line,
+
+00:02:31.500 --> 00:02:34.540
+and the best line gets 52 percent, barely better
+
+00:02:34.401 --> 00:02:35.663
+than a coin.
+
+00:02:35.524 --> 00:02:38.410
+Put 6 ReLU neurons in a hidden layer and train
+
+00:02:38.271 --> 00:02:41.146
+the same way, and the network bends its boundary
+
+00:02:41.007 --> 00:02:44.764
+around the inner ring and scores 100 percent.
+
+00:02:44.625 --> 00:02:46.108
+The non-linearity is the only difference.
+
+00:02:46.333 --> 00:02:48.418
+There is a theorem behind the picture.
+
+00:02:48.644 --> 00:02:51.247
+A ReLU is flat, then rises.
+
+00:02:51.441 --> 00:02:53.868
+Add shifted copies with chosen weights and you
+
+00:02:53.729 --> 00:02:56.638
+build a curve piece by piece: four ReLUs fit a
+
+00:02:56.500 --> 00:03:00.978
+sine wave to within 0.031, eight to within 0.01,
+
+00:03:01.099 --> 00:03:03.821
+sixteen to within 0.0027.
+
+00:03:04.045 --> 00:03:06.884
+With enough units one hidden layer can approximate
+
+00:03:06.746 --> 00:03:10.328
+any continuous function, Cybenko's universal approximation
+
+00:03:10.189 --> 00:03:11.872
+theorem of nineteen eighty-nine.
+
+00:03:13.321 --> 00:03:16.289
+Four activation functions cover almost every network
+
+00:03:16.151 --> 00:03:19.037
+in use, and training needs their derivatives, so
+
+00:03:18.899 --> 00:03:20.051
+let us derive them.
+
+00:03:20.275 --> 00:03:23.209
+The sigmoid is one over one plus e to the minus
+
+00:03:23.070 --> 00:03:23.609
+z.
+
+00:03:23.804 --> 00:03:26.395
+By the chain rule, the derivative of one over u
+
+00:03:26.256 --> 00:03:29.201
+is minus one over u squared, times the derivative
+
+00:03:29.063 --> 00:03:32.515
+of the inside, minus e to the minus z; rearranged,
+
+00:03:32.577 --> 00:03:34.673
+that is sigma times one minus sigma.
+
+00:03:34.898 --> 00:03:39.269
+Its largest slope, at zero, is only 0.25, and by
+
+00:03:39.132 --> 00:03:42.972
+z equals five it has fallen to 0.0066.
+
+00:03:43.200 --> 00:03:44.683
+Remember that quarter.
+
+00:03:44.875 --> 00:03:48.221
+Tanh, the hyperbolic tangent, is a stretched sigmoid
+
+00:03:48.083 --> 00:03:50.850
+running from minus one to one, so its outputs are
+
+00:03:50.712 --> 00:03:51.865
+centred on zero.
+
+00:03:52.092 --> 00:03:55.060
+Its derivative is one minus tanh squared: slope
+
+00:03:54.922 --> 00:03:57.690
+1 at the centre, four times the sigmoid's, but
+
+00:03:57.552 --> 00:04:01.086
+down to 0.0099 by z equals three.
+
+00:04:01.290 --> 00:04:03.621
+Same shape, same saturation.
+
+00:04:03.833 --> 00:04:07.333
+ReLU, the rectified linear unit, is the simplest:
+
+00:04:07.477 --> 00:04:09.325
+the maximum of zero and z.
+
+00:04:09.552 --> 00:04:12.615
+Its derivative is one for positive inputs and zero
+
+00:04:12.477 --> 00:04:14.408
+for negative ones, a step.
+
+00:04:14.623 --> 00:04:17.131
+Nothing saturates on the positive side, which is
+
+00:04:16.993 --> 00:04:20.009
+why it trains deep networks so fast; the price
+
+00:04:19.871 --> 00:04:22.768
+is that a negative input gives exactly zero gradient,
+
+00:04:22.842 --> 00:04:24.537
+and we will see what that costs.
+
+00:04:24.750 --> 00:04:28.190
+And GELU, the Gaussian error linear unit: z times
+
+00:04:28.052 --> 00:04:30.643
+the standard normal probability that a draw falls
+
+00:04:30.505 --> 00:04:31.362
+below z.
+
+00:04:31.578 --> 00:04:35.172
+Far from zero it behaves like ReLU; near zero it
+
+00:04:35.033 --> 00:04:36.869
+is smooth and slightly negative.
+
+00:04:37.097 --> 00:04:41.858
+At z equals one it gives 0.841 with slope 1.083;
+
+00:04:42.049 --> 00:04:44.758
+its derivative is that probability plus z times
+
+00:04:44.620 --> 00:04:45.690
+the normal density.
+
+00:04:45.917 --> 00:04:48.497
+This is the activation inside every transformer
+
+00:04:48.358 --> 00:04:51.681
+block of BERT, GPT-2, GPT-3.
+
+00:04:53.101 --> 00:04:54.772
+So which one, where?
+
+00:04:54.985 --> 00:04:56.514
+The rule is by layer.
+
+00:04:56.742 --> 00:05:01.290
+In hidden layers, ReLU is the default: cheap, non-saturating,
+
+00:05:01.353 --> 00:05:03.990
+and what convolutional networks for images use.
+
+00:05:04.218 --> 00:05:07.540
+Inside transformer blocks, GELU, as in BERT and
+
+00:05:07.402 --> 00:05:08.306
+GPT.
+
+00:05:08.534 --> 00:05:11.620
+Inside the gates of a recurrent network, tanh and
+
+00:05:11.483 --> 00:05:14.262
+sigmoid, because a gate needs a bounded value.
+
+00:05:14.417 --> 00:05:16.926
+The output layer is set by the question.
+
+00:05:17.151 --> 00:05:20.059
+Yes or no, disease or not: a sigmoid.
+
+00:05:20.288 --> 00:05:23.704
+One of several classes: softmax, from the previous
+
+00:05:23.566 --> 00:05:24.187
+lesson.
+
+00:05:24.403 --> 00:05:28.137
+A number, a price or a dose: no activation at all.
+
+00:05:28.342 --> 00:05:30.932
+Match the output to the question and pair it with
+
+00:05:30.795 --> 00:05:31.876
+the matching loss.
+
+00:05:33.363 --> 00:05:34.621
+Now the real job.
+
+00:05:34.846 --> 00:05:37.743
+We standardise the thirteen findings, build a hidden
+
+00:05:37.605 --> 00:05:40.762
+layer of 8 ReLU neurons and one sigmoid output,
+
+00:05:40.883 --> 00:05:43.156
+and train by gradient descent on the cross-entropy
+
+00:05:43.018 --> 00:05:45.644
+loss, the gradient flowing backwards through each
+
+00:05:45.506 --> 00:05:46.882
+activation's derivative.
+
+00:05:47.110 --> 00:05:50.703
+The training loss falls from 0.687, the loss of
+
+00:05:50.565 --> 00:05:54.512
+guessing, to 0.239 after 1500 steps.
+
+00:05:54.708 --> 00:05:57.665
+On the 60 patients it has never seen, the network
+
+00:05:57.526 --> 00:06:01.734
+is right 51 times, 85 percent, against 80 percent
+
+00:06:01.595 --> 00:06:04.764
+for the single logistic neuron trained the same
+
+00:06:04.625 --> 00:06:04.846
+way.
+
+00:06:04.708 --> 00:06:07.806
+Swap the hidden activation and you see the ranking
+
+00:06:07.975 --> 00:06:12.948
+practice reports: GELU 85, sigmoid 82, tanh 78
+
+00:06:12.809 --> 00:06:13.207
+percent.
+
+00:06:13.069 --> 00:06:15.908
+Be honest about the size of the gain: on a small
+
+00:06:15.769 --> 00:06:18.880
+table of numbers the non-linearity helps a little.
+
+00:06:18.741 --> 00:06:22.052
+Its large wins come with images, signals and text,
+
+00:06:21.913 --> 00:06:23.313
+where a straight line has no chance.
+
+00:06:23.500 --> 00:06:26.905
+One real patient from the test set: a 37-year-old
+
+00:06:26.767 --> 00:06:31.822
+male, cholesterol 250, maximum heart rate 187.
+
+00:06:32.050 --> 00:06:34.570
+The network puts the probability of disease at
+
+00:06:34.432 --> 00:06:38.226
+49 percent, right on the boundary, and the confirmed
+
+00:06:38.087 --> 00:06:39.818
+finding was no disease.
+
+00:06:39.679 --> 00:06:43.131
+That is the readout a clinician wants: not a verdict,
+
+00:06:42.993 --> 00:06:45.961
+but a probability that says when to order the next
+
+00:06:45.316 --> 00:06:45.961
+test.
+
+00:06:47.458 --> 00:06:50.296
+At enterprise scale the same neurons read whole
+
+00:06:50.158 --> 00:06:51.441
+hospital records.
+
+00:06:51.641 --> 00:06:55.022
+Google's twenty eighteen study in npj Digital Medicine
+
+00:06:54.884 --> 00:06:59.987
+trained deep networks on 216,221 hospitalisations
+
+00:06:59.849 --> 00:07:02.428
+from two academic medical centres and predicted
+
+00:07:02.290 --> 00:07:05.058
+in-hospital mortality with an area under the curve
+
+00:07:04.919 --> 00:07:09.741
+of 0.93 to 0.94, and thirty-day readmission at
+
+00:07:09.603 --> 00:07:12.607
+0.75 to 0.76.
+
+00:07:12.808 --> 00:07:15.505
+Every layer of those networks is weighted sums
+
+00:07:15.367 --> 00:07:18.796
+and activations, exactly as on our thirteen findings.
+
+00:07:18.958 --> 00:07:21.691
+And the choice of activation changed the field.
+
+00:07:21.882 --> 00:07:24.922
+When AlexNet won ImageNet in twenty twelve, its
+
+00:07:24.783 --> 00:07:27.304
+authors showed ReLU reaching the same training
+
+00:07:27.166 --> 00:07:30.029
+error 6 times faster than tanh, which made deep
+
+00:07:29.890 --> 00:07:32.210
+networks trainable on the hardware of the day.
+
+00:07:32.411 --> 00:07:35.486
+GELU then became the default inside transformers.
+
+00:07:35.713 --> 00:07:38.422
+The functions are simple; choosing the right one
+
+00:07:38.284 --> 00:07:41.205
+is a design decision with measurable consequences.
+
+00:07:42.642 --> 00:07:44.290
+Now, when it fails.
+
+00:07:44.502 --> 00:07:46.586
+First, dying ReLU.
+
+00:07:46.780 --> 00:07:49.206
+Train the same network with a learning rate two
+
+00:07:49.067 --> 00:07:51.907
+hundred times too large, and the first big steps
+
+00:07:51.768 --> 00:07:54.195
+push some units' weighted sums negative for every
+
+00:07:54.056 --> 00:07:54.831
+patient.
+
+00:07:55.057 --> 00:07:58.072
+A ReLU with a negative input outputs zero and has
+
+00:07:57.934 --> 00:08:01.198
+zero gradient, so those units never recover: 6
+
+00:08:01.059 --> 00:08:03.402
+of the 8 hidden neurons are dead and the loss is
+
+00:08:03.264 --> 00:08:05.289
+stuck at 0.427.
+
+00:08:05.505 --> 00:08:07.931
+Watch the fraction of dead units during training,
+
+00:08:08.040 --> 00:08:10.513
+and lower the rate or use a leaky variant if it
+
+00:08:10.375 --> 00:08:11.103
+climbs.
+
+00:08:11.292 --> 00:08:13.576
+Second, vanishing gradients.
+
+00:08:13.804 --> 00:08:16.324
+The sigmoid's slope is at most a quarter, and the
+
+00:08:16.186 --> 00:08:18.482
+gradient reaching the first layer is a product
+
+00:08:18.344 --> 00:08:21.347
+of one slope per layer, so ten sigmoid layers scale
+
+00:08:21.209 --> 00:08:23.670
+it by at most a quarter to the tenth, less than
+
+00:08:23.533 --> 00:08:26.206
+one millionth; twenty layers, less than one in
+
+00:08:26.068 --> 00:08:26.795
+a trillion.
+
+00:08:27.011 --> 00:08:29.520
+Measured on our data, the first-layer gradient
+
+00:08:29.382 --> 00:08:32.397
+of a ten-layer sigmoid network is about 15 thousand
+
+00:08:32.259 --> 00:08:34.543
+times smaller than the same network built from
+
+00:08:34.405 --> 00:08:35.250
+ReLUs.
+
+00:08:35.467 --> 00:08:38.458
+The early layers stop learning, which is why sigmoid
+
+00:08:38.320 --> 00:08:41.087
+and tanh left the hidden layers of deep networks.
+
+00:08:41.292 --> 00:08:43.411
+Third, unscaled inputs.
+
+00:08:43.615 --> 00:08:46.925
+Feed the raw findings to a sigmoid network, cholesterol
+
+00:08:46.787 --> 00:08:49.685
+in the hundreds beside sex at zero or one, and
+
+00:08:49.547 --> 00:08:52.680
+100 percent of the hidden weighted sums land beyond
+
+00:08:52.801 --> 00:08:54.850
+five, on the flat part of the curve where the slope
+
+00:08:54.712 --> 00:08:56.359
+is nearly zero.
+
+00:08:56.221 --> 00:09:00.439
+Training stalls: the loss stays at 0.692 and test
+
+00:09:00.301 --> 00:09:03.988
+accuracy is 58 percent, a coin flip.
+
+00:09:03.851 --> 00:09:07.503
+Standardise every feature first and the same network
+
+00:09:06.280 --> 00:09:07.503
+reaches 82 percent.
+
+00:09:07.708 --> 00:09:10.323
+Fourth, too much network for the clinic.
+
+00:09:10.526 --> 00:09:13.401
+Give the hidden layer 64 units instead of 8 and
+
+00:09:13.262 --> 00:09:16.243
+train eight times longer, and the network memorises
+
+00:09:16.104 --> 00:09:20.229
+the 237 training patients, 100 percent on them,
+
+00:09:20.090 --> 00:09:24.323
+while its accuracy on new patients drops to 78
+
+00:09:24.184 --> 00:09:24.617
+percent.
+
+00:09:24.479 --> 00:09:27.318
+Capacity must match the data: hold patients out,
+
+00:09:27.180 --> 00:09:29.771
+watch the gap between training and test, and stop
+
+00:09:29.632 --> 00:09:30.325
+when it opens.
+
+00:09:31.757 --> 00:09:33.641
+So here is the checklist.
+
+00:09:33.840 --> 00:09:36.997
+A neuron is a weighted sum and an activation, and
+
+00:09:36.858 --> 00:09:39.108
+without the activation depth is wasted.
+
+00:09:39.323 --> 00:09:42.752
+ReLU in hidden layers, GELU inside transformers,
+
+00:09:42.849 --> 00:09:46.325
+tanh and sigmoid in gates; at the output, sigmoid
+
+00:09:46.186 --> 00:09:49.131
+for yes-or-no, softmax for classes, nothing for
+
+00:09:48.993 --> 00:09:49.615
+a number.
+
+00:09:49.818 --> 00:09:52.492
+Know the four derivatives, because training is
+
+00:09:52.354 --> 00:09:53.872
+nothing but their product.
+
+00:09:54.083 --> 00:09:57.488
+Then check the four failures: count dead ReLU units,
+
+00:09:57.574 --> 00:10:00.129
+keep sigmoid and tanh out of deep hidden stacks,
+
+00:10:00.250 --> 00:10:02.830
+standardise the inputs, and size the network to
+
+00:10:02.692 --> 00:10:03.396
+the data.
+
+00:10:03.600 --> 00:10:06.261
+Do that, and you have built the unit every deep
+
+00:10:06.123 --> 00:10:08.821
+network is made of, from a clinic's risk model
+
+00:10:08.682 --> 00:10:09.823
+to a language model.
+
+00:10:10.026 --> 00:10:13.266
+Next: the chain rule and automatic differentiation,
+
+00:10:13.423 --> 00:10:15.506
+where we follow the gradient through every one
+
+00:10:15.368 --> 00:10:16.332
+of these layers.
