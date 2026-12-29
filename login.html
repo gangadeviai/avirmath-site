@@ -120,7 +120,8 @@ footer .subbox{margin:0;max-width:none}footer .socials{justify-content:flex-star
 
 <section id="v-tester" class="hide"><div class="hello"><b id="tname"></b><button class="linkbtn logout" type="button">Log out</button></div>
 <div class="panel">
-<div id="ask"><h2>Generate your lesson video</h2><p style="color:var(--ink2)">Type any topic in mathematics, machine learning or deep learning. Your two-minute narrated lesson is made while you wait.</p>
+<div id="intro" class="hide"><h2>Welcome to Avirmath AI</h2><p style="color:var(--ink2)">Every lesson shows the mathematics at work inside a real AI system. Pick any lesson below and watch it in full.</p></div>
+<div id="ask" class="hide"><h2>Generate your lesson video</h2><p style="color:var(--ink2)">Type any topic in mathematics, machine learning or deep learning. Your two-minute narrated lesson is made while you wait.</p>
 <form class="topic" id="f-topic"><input id="topic" type="text" maxlength="120" placeholder="For example: cosine similarity" aria-label="Topic" required><button class="btn" type="submit">Generate</button></form><div class="msg" id="gmsg" role="alert"></div></div>
 <div id="working" class="hide"><h2>Making your lesson: <span id="wtopic"></span></h2><div class="bar"><i id="fill"></i></div><div class="stage" id="stage"></div><p class="stage" style="margin-top:8px">This takes about three minutes. Keep this page open.</p></div>
 <div id="result" class="hide result"><h2 id="rtitle"></h2><video id="vid" controls playsinline></video><p class="stage" style="margin-top:10px">Your lesson is ready. Watch it as often as you like while you are logged in.</p></div>
@@ -146,14 +147,14 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',(
 })();
 </script><script>
 (function(){
-let API=(location.port==='8787')?'':"http://127.0.0.1:8787";const $=id=>document.getElementById(id);let token=null;try{token=localStorage.getItem('avirmath_token')}catch(e){}
+let API=(location.port==='8787')?'':"http://127.0.0.1:8787";const GEN_OPEN=false;const $=id=>document.getElementById(id);let token=null;try{token=localStorage.getItem('avirmath_token')}catch(e){}
 let timer=null;
 async function call(path,opts){let r;try{r=await fetch(API+path,Object.assign({headers:Object.assign({'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{})},opts||{}));}catch(e){throw new Error('Sign-in is opening shortly. Enjoy the lessons below in the meantime.');}
   let d={};try{d=await r.json()}catch(e){};if(!r.ok)throw new Error(d.error||'Something went wrong. Please try again.');return d;}
 function show(id){['v-forms','v-tester','v-user'].forEach(x=>$(x).classList.toggle('hide',x!==id));}
 function setToken(t){token=t;try{t?localStorage.setItem('avirmath_token',t):localStorage.removeItem('avirmath_token')}catch(e){}}
 function renderJob(j){const run=j&&(j.status==='queued'||j.status==='running');const done=j&&j.status==='done';
-  $('ask').classList.toggle('hide',!!(run||done));$('working').classList.toggle('hide',!run);$('result').classList.toggle('hide',!done);
+  $('ask').classList.toggle('hide',!GEN_OPEN||!!(run||done));$('intro').classList.toggle('hide',GEN_OPEN||!!(run||done));$('working').classList.toggle('hide',!run);$('result').classList.toggle('hide',!done);
   if(run){$('fill').style.width=Math.max(j.progress,4)+'%';$('stage').textContent=j.message+' ...';$('wtopic').textContent=j.topic;}
   if(done&&!$('vid').src){$('rtitle').textContent=j.title||j.topic;$('vid').src=API+'/api/video/'+j.id+'.mp4?token='+encodeURIComponent(token);}
   if(j&&j.status==='failed'){$('gmsg').textContent=j.message;}
